@@ -1,2 +1,14 @@
 # SSH Keys
 /secrets/
+
+# Python local venv
+.venv/
+
+# Vagrant local cache
+.vagrant/
+
+# Ansible local cache
+.ansible/
+
+# Python local cache
+__pycache__/
