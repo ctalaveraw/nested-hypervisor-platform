@@ -58,23 +58,23 @@
                   opentofu_repository.changed) else 3600 }}
         fail_on_autoremove: true
 
-    - name: Report OpenTofu check mode limitation
-      ansible.builtin.debug:
-        msg: >-
-          OpenTofu repository configuration and installation
-          are skipped during check mode.
-      when: ansible_check_mode
+- name: Report OpenTofu check mode limitation
+  ansible.builtin.debug:
+    msg: >-
+      OpenTofu repository configuration and installation
+      are skipped during check mode.
+  when: ansible_check_mode
 
-    - name: Verify OpenTofu installation
-      ansible.builtin.command:
-        argv:
-          - tofu
-          - version
-      register: opentofu_version
-      changed_when: false
-      when: not ansible_check_mode
+- name: Verify OpenTofu installation
+  ansible.builtin.command:
+    argv:
+      - tofu
+      - version
+  register: opentofu_version
+  changed_when: false
+  when: not ansible_check_mode
 
-    - name: Display OpenTofu version
-      ansible.builtin.debug:
-        var: opentofu_version.stdout_lines
-      when: not ansible_check_mode
+- name: Display OpenTofu version
+  ansible.builtin.debug:
+    var: opentofu_version.stdout_lines
+  when: not ansible_check_mode
