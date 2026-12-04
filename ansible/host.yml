@@ -1,0 +1,17 @@
+---
+- name: Prepare the physical hypervisor
+  hosts: localhost
+  connection: local
+  gather_facts: true
+  become: false
+
+  vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+    lab_storage_path: /var/lib/libvirt/images/prometheus-lab
+    lab_min_free_gib: 40
+    host_min_free_gib: 5
+
+  tasks:
+    - name: Validate host prerequisites
+      ansible.builtin.import_tasks: tasks/preflight.yml
+      tags: [preflight]
