@@ -12,6 +12,8 @@ A reproducible, disposable infrastructure lab built with open-source DevOps tool
 
 ## Architecture
 
+Planned infrastructure topology:
+
 ```text
 Physical Linux Host (L0)
 └── Lab Hypervisor (L1)
@@ -36,21 +38,46 @@ Physical Linux Host (L0)
 
 ## Prerequisites
 
-- Debian-family Linux host (x86_64)
-- Python 3.12 or compatible version
-- GNU Make
-- Hardware-assisted nested virtualization
-- Sufficient memory and storage
-- Appropriate administrative privileges
+- Debian-family Linux host (x86_64), tested on Ubuntu 24.04 LTS.
+- Python 3.12–3.14.
+- GNU Make.
+- Hardware-assisted nested virtualization with accessible KVM.
+- Sufficient memory and storage.
+- Authorized administrative privileges.
+
+The default storage preflight requires 40 GiB for lab storage and 5 GiB of host headroom. These requirements are configurable.
 
 ## Getting Started
 
 ```bash
 make             # Display available targets
 make bootstrap   # Initialize the automation runtime
-make validate    # Validate configuration syntax
+make validate    # Validate shell and Ansible syntax
 make preflight   # Verify host prerequisites
-make check       # Preview Ansible configuration changes
+make check -e ANSIBLE_ARGS=-K  # Preview supported configuration changes
+make host ANSIBLE_ARGS=-K     # Provision host dependencies
+```
+
+Omit `ANSIBLE_ARGS=-K` in environments with authorized noninteractive privilege escalation.
+
+OpenTofu repository configuration and installation are skipped during Ansible check mode.
+
+## Repository Layout
+
+```text
+.
+├── ansible/
+│   ├── host.yml
+│   ├── requirements.yml
+│   └── tasks/
+├── scripts/
+│   ├── bootstrap.sh
+│   └── probes/
+│       └── storage.py
+├── ansible.cfg
+├── requirements.txt
+├── Makefile
+└── README.md
 ```
 
 ## Troubleshooting
@@ -59,13 +86,13 @@ make check       # Preview Ansible configuration changes
 
 Some devices use biometric authentication or additional authentication mechanisms that may exceed Ansible's default privilege escalation timeout.
 
-If host provisioning fails while waiting for privilege escalation, try increasing the local connection timeout:
+Increase the timeout through runtime arguments if necessary:
 
 ```bash
 make host ANSIBLE_ARGS="-K -e ansible_local_become_success_timeout=60"
 ```
 
-The same override can be used in check mode:
+The same override can be used during check mode:
 
 ```bash
 make check ANSIBLE_ARGS="-K -e ansible_local_become_success_timeout=60"
