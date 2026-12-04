@@ -14,7 +14,7 @@ help:
 	@printf '\nUsage: make <target>\n\n'
 	@printf '  %-20s %s\n' \
 		'help' 'Display available targets' \
-		'all' 'Execute the deployment pipeline' \
+		'all' 'Execute the current bootstrap pipeline' \
 		'bootstrap' 'Prepare the local Ansible runtime' \
 		'validate' 'Validate project syntax' \
 		'check' 'Preview host configuration changes' \
