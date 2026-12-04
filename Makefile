@@ -8,7 +8,7 @@ ANSIBLE_PLAYBOOK := .venv/bin/ansible-playbook
 ANSIBLE_ARGS ?=
 ANSIBLE_HOST := $(ANSIBLE_PLAYBOOK)	-i localhost, -c local ansible/host.yml
 
-.PHONY: help all bootstrap validate check preflight test-shell host clean-bootstrap
+.PHONY: help all bootstrap validate check preflight test-shell host image clean-bootstrap
 
 help:
 	@printf '\nUsage: make <target>\n\n'
@@ -21,6 +21,7 @@ help:
 		'test-shell' 'Test shared shell functions' \
 		'preflight' 'Validate host prerequisites' \
 		'host' 'Provision host dependencies' \
+		'image' 'Download and verify Ubuntu cloud image' \
 		'clean-bootstrap' 'Remove local Ansible runtime'
 	@printf '\n'
 
@@ -31,6 +32,7 @@ bootstrap:
 
 validate:
 	@sh -n scripts/bootstrap.sh
+	@sh -n scripts/fetch-image.sh
 	@sh -n scripts/lib/common.sh
 	@sh -n tests/test-common.sh
 	@$(ANSIBLE_HOST) --syntax-check $(ANSIBLE_ARGS)
@@ -46,6 +48,9 @@ test-shell:
 
 host:
 	@$(ANSIBLE_HOST) $(ANSIBLE_ARGS)
+
+image:
+	@sh scripts/fetch-image.sh
 
 clean-bootstrap:
 	@rm -rf .venv .ansible
