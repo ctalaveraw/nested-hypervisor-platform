@@ -1,0 +1,99 @@
+# Prometheus Infrastructure Lab
+
+A reproducible, disposable infrastructure lab built with open-source DevOps tooling and nested virtualization.
+
+## Objectives
+
+- Idempotent infrastructure provisioning and configuration.
+- Consistent local and CI workflows through Make.
+- Isolated virtual infrastructure using QEMU/KVM and libvirt.
+- Automated application deployment and infrastructure observability.
+- Network-independent serial console recovery.
+
+## Architecture
+
+Planned infrastructure topology:
+
+```text
+Physical Linux Host (L0)
+└── Lab Hypervisor (L1)
+    ├── Application VM (L2)
+    │   └── Docker Compose / Nginx
+    └── Monitoring VM (L2)
+        └── Prometheus
+```
+
+## Technology Stack
+
+| Tool | Purpose |
+|---|---|
+| Make | Workflow orchestration |
+| Shell / Python | Bootstrap and environment inspection |
+| Ansible | System configuration |
+| OpenTofu | Infrastructure provisioning |
+| QEMU/KVM / libvirt | Virtualization |
+| Cloud-init | Instance initialization |
+| Docker Compose | Application deployment |
+| Prometheus | Observability |
+
+## Prerequisites
+
+- Debian-family Linux host (x86_64), tested on Ubuntu 24.04 LTS.
+- Python 3.12–3.14.
+- GNU Make.
+- Hardware-assisted nested virtualization with accessible KVM.
+- Sufficient memory and storage.
+- Authorized administrative privileges.
+
+The default storage preflight requires 40 GiB for lab storage and 5 GiB of host headroom. These requirements are configurable.
+
+## Getting Started
+
+```bash
+make             # Display available targets
+make bootstrap   # Initialize the automation runtime
+make validate    # Validate shell and Ansible syntax
+make preflight   # Verify host prerequisites
+make check -e ANSIBLE_ARGS=-K  # Preview supported configuration changes
+make host ANSIBLE_ARGS=-K     # Provision host dependencies
+```
+
+Omit `ANSIBLE_ARGS=-K` in environments with authorized noninteractive privilege escalation.
+
+OpenTofu repository configuration and installation are skipped during Ansible check mode.
+
+## Repository Layout
+
+```text
+.
+├── ansible/
+│   ├── host.yml
+│   ├── requirements.yml
+│   └── tasks/
+├── scripts/
+│   ├── bootstrap.sh
+│   └── probes/
+│       └── storage.py
+├── ansible.cfg
+├── requirements.txt
+├── Makefile
+└── README.md
+```
+
+## Troubleshooting
+
+### Privilege Escalation Timeout
+
+Some devices use biometric authentication or additional authentication mechanisms that may exceed Ansible's default privilege escalation timeout.
+
+Increase the timeout through runtime arguments if necessary:
+
+```bash
+make host ANSIBLE_ARGS="-K -e ansible_local_become_success_timeout=60"
+```
+
+The same override can be used during check mode:
+
+```bash
+make check ANSIBLE_ARGS="-K -e ansible_local_become_success_timeout=60"
+```

@@ -1,0 +1,23 @@
+---
+- name: Install virtualization dependencies
+  become: true
+  ansible.builtin.apt:
+    name:
+      - qemu-system-x86
+      - qemu-utils
+      - libvirt-daemon-system
+      - libvirt-clients
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+    fail_on_autoremove: true
+
+- name: Verify system libvirt connectivity
+  ansible.builtin.command:
+    argv:
+      - virsh
+      - --connect
+      - qemu:///system
+      - list
+  changed_when: false
+  when: not ansible_check_mode

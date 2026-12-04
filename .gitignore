@@ -12,3 +12,18 @@
 
 # Python local cache
 __pycache__/
+
+# Generated lab runtime
+/.runtime/
+
+# OpenTofu runtime
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+
+# Virtual machine images
+*.qcow2
+*.raw

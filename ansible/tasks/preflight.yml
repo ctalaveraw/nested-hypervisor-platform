@@ -1,0 +1,81 @@
+---
+- name: Validate supported host platform
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['os_family'] == 'Debian'
+      - ansible_facts['pkg_mgr'] == 'apt'
+      - ansible_facts['architecture'] == 'x86_64'
+    fail_msg: >-
+      A Debian-family x86_64 Linux host with APT is required.
+
+- name: Inspect KVM device
+  ansible.builtin.stat:
+    path: /dev/kvm
+    get_checksum: false
+    get_mime: false
+    get_attributes: false
+  register: kvm_device
+
+- name: Validate KVM access
+  ansible.builtin.assert:
+    that:
+      - kvm_device.stat.exists
+      - kvm_device.stat.ischr | default(false)
+      - kvm_device.stat.readable | default(false)
+      - kvm_device.stat.writeable | default(false)
+    fail_msg: "KVM is unavailable or inaccessible."
+
+- name: Detect nested virtualization
+  ansible.builtin.command:
+    argv:
+      - cat
+      - "{{ item }}"
+  loop:
+    - /sys/module/kvm_intel/parameters/nested
+    - /sys/module/kvm_amd/parameters/nested
+  register: nested_kvm
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Validate nested virtualization
+  ansible.builtin.assert:
+    that:
+      - >-
+        nested_kvm.results
+        | selectattr('rc', 'equalto', 0)
+        | map(attribute='stdout')
+        | map('trim')
+        | intersect(['1', 'Y', 'y'])
+        | length > 0
+    fail_msg: "Nested KVM virtualization is not enabled."
+
+- name: Inspect filesystem capacity
+  ansible.builtin.command:
+    argv:
+      - "{{ ansible_playbook_python }}"
+      - "{{ playbook_dir }}/../scripts/probes/storage.py"
+      - "{{ lab_storage_path }}"
+  register: storage_probe
+  changed_when: false
+  check_mode: false
+
+- name: Validate filesystem capacity
+  vars:
+    storage: "{{ storage_probe.stdout | from_json }}"
+    gib: 1073741824
+    required_lab_gib: >-
+      {{
+        (lab_min_free_gib | int)
+        + ((host_min_free_gib | int)
+           if storage.shared_filesystem else 0)
+      }}
+  ansible.builtin.assert:
+    that:
+      - storage.host_free >= (host_min_free_gib | int) * gib
+      - storage.lab_free >= (required_lab_gib | int) * gib
+    fail_msg: >-
+      Insufficient storage at {{ storage.storage_parent }}.
+      Lab requires {{ required_lab_gib }} GiB available;
+      host requires {{ host_min_free_gib }} GiB reserved.
+
