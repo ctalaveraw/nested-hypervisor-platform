@@ -12,12 +12,14 @@
     host_min_free_gib: 5
 
   tasks:
-    - name: Validate host prerequisites
-      ansible.builtin.import_tasks: tasks/preflight.yml
-      tags: [preflight]
+  - name: Validate host prerequisites
+    ansible.builtin.import_tasks: tasks/preflight.yml
+    tags: [preflight]
 
-    - name: Configure host virtualization
-      ansible.builtin.import_tasks: tasks/virtualization.yml
-      tags: [virtualization]
+  - name: Configure host virtualization
+    ansible.builtin.import_tasks: tasks/virtualization.yml
+    tags: [virtualization]
 
-
+  - name: Configure infrastructure provisioning
+    ansible.builtin.import_tasks: tasks/opentofu.yml
+    tags: [opentofu]
