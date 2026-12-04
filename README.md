@@ -26,7 +26,7 @@ Physical Linux Host (L0)
 ## Technology Stack
 
 | Tool | Purpose |
-|---|---|
+| --- | --- |
 | Make | Workflow orchestration |
 | Shell / Python | Bootstrap and environment inspection |
 | Ansible | System configuration |
@@ -58,9 +58,21 @@ make check -e ANSIBLE_ARGS=-K  # Preview supported configuration changes
 make host ANSIBLE_ARGS=-K     # Provision host dependencies
 ```
 
-Omit `ANSIBLE_ARGS=-K` in environments with authorized noninteractive privilege escalation.
-
 OpenTofu repository configuration and installation are skipped during Ansible check mode.
+
+### Bootstrap Diagnostics
+
+Bootstrap reports concise operational status by default. Enable verbose output to inspect the underlying commands and diagnostics:
+
+```bash
+make bootstrap VERBOSE=1
+```
+
+Shared shell functions can be tested independently without installing dependencies or provisioning infrastructure:
+
+```bash
+make test-shell
+```
 
 ## Repository Layout
 
@@ -72,8 +84,12 @@ OpenTofu repository configuration and installation are skipped during Ansible ch
 │   └── tasks/
 ├── scripts/
 │   ├── bootstrap.sh
+│   └── lib/
+│       └── common.sh
 │   └── probes/
 │       └── storage.py
+├── tests/
+│       └── test-common.sh
 ├── ansible.cfg
 ├── requirements.txt
 ├── Makefile
@@ -97,3 +113,5 @@ The same override can be used during check mode:
 ```bash
 make check ANSIBLE_ARGS="-K -e ansible_local_become_success_timeout=60"
 ```
+
+Omit `ANSIBLE_ARGS=-K` in environments with authorized noninteractive privilege escalation.
