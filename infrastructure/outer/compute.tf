@@ -56,10 +56,12 @@ resource "libvirt_domain" "hypervisor" {
           type = "raw"
         }
 
+        # Use a file source so virt-aa-helper discovers the
+        # complete QCOW2 backing chain under AppArmor.
+        # Upstream: terraform-provider-libvirt#1354
         source = {
-          volume = {
-            pool   = libvirt_volume.seed.pool
-            volume = libvirt_volume.seed.name
+          file = {
+            file = libvirt_volume.hypervisor_root.path
           }
         }
 
