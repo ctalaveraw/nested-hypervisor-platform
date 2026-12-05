@@ -26,12 +26,7 @@ resource "libvirt_volume" "seed" {
   name = "${local.vm_name}-seed.iso"
   pool = libvirt_pool.lab.name
 
-  # Use raw format and restrict the volume's filesystem permissions.
   target = {
-    format = {
-      type = "raw"
-    }
-
     permissions = {
       mode = "0600"
     }
