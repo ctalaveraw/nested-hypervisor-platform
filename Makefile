@@ -30,6 +30,7 @@ help:
 	@printf '\nOuter Infrastructure:\n'
 	@printf '  %-25s %s\n' \
 		'outer-init' 'Initialize outer infrastructure runtime' \
+		'outer-fmt' 'Format outer infrastructure source files' \
 		'outer-validate' 'Validate outer infrastructure' \
 		'outer-plan' 'Preview outer infrastructure changes' \
 		'outer-apply' 'Provision the outer hypervisor' \
@@ -69,11 +70,13 @@ runtime:
 	@sh scripts/init-runtime.sh
 
 ##@ Outer Infrastructure
-.PHONY: outer-init outer-validate outer-plan outer-apply outer-status outer-console
+.PHONY: outer-init outer-fmt outer-validate outer-plan outer-apply outer-status outer-console
 outer-init: runtime
-	@$(TOFU_OUTER) init -input=false -lockfile=readonly
+	@$(TOFU_OUTER) init -input=false -lockfile=readonly	
+outer-fmt:
+	@$(TOFU_OUTER) fmt -recursive
 outer-validate: outer-init
-	@$(TOFU_OUTER) fmt -check
+	@$(TOFU_OUTER) fmt -check -recursive
 	@$(TOFU_OUTER) validate
 outer-plan: outer-init image
 	@$(TOFU_OUTER) validate
