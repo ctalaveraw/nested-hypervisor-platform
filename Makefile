@@ -7,6 +7,7 @@ export VERBOSE ?= 0
 ANSIBLE_PLAYBOOK := .venv/bin/ansible-playbook
 ANSIBLE_ARGS ?=
 ANSIBLE_HOST := $(ANSIBLE_PLAYBOOK)	-i localhost, -c local ansible/host.yml
+TOFU_OUTER := sh scripts/tofu-outer.sh
 
 ##@ General
 .PHONY: help
@@ -26,6 +27,14 @@ help:
 		'host' 'Provision host dependencies' \
 		'image' 'Download and verify Ubuntu cloud image' \
 		'runtime' 'Initialize deployment state and credentials'
+	@printf '\nOuter Infrastructure:\n'
+	@printf '  %-20s %s\n' \
+		'outer-init' 'Initialize outer infrastructure runtime' \
+		'outer-validate' 'Validate outer infrastructure' \
+		'outer-plan' 'Preview outer infrastructure changes' \
+		'outer-apply' 'Provision the outer hypervisor' \
+		'outer-status' 'Inspect outer hypervisor status' \
+		'outer-console' 'Connect to outer serial console'
 	@printf '\nTeardown & Cleanup:\n'
 	@printf '  %-20s %s\n' \
 		'clean-bootstrap' 'Remove local Ansible runtime'
@@ -58,6 +67,27 @@ image:
 	@sh scripts/fetch-image.sh
 runtime:
 	@sh scripts/init-runtime.sh
+
+##@ Outer Infrastructure
+.PHONY: outer-init outer-validate outer-plan outer-apply outer-status outer-console
+outer-init: runtime
+	@$(TOFU_OUTER) init -input=false -lockfile=readonly
+outer-validate: outer-init
+	@$(TOFU_OUTER) fmt -check
+	@$(TOFU_OUTER) validate
+outer-plan: outer-init image
+	@$(TOFU_OUTER) validate
+	@$(TOFU_OUTER) plan -input=false
+outer-apply: outer-init image
+	@$(TOFU_OUTER) validate
+	@$(TOFU_OUTER) apply
+outer-status:
+	@name=$$($(TOFU_OUTER) output -raw hypervisor_name) && \
+		virsh -c qemu:///system dominfo "$$name" && \
+		virsh -c qemu:///system domifaddr "$$name" --source lease
+outer-console:
+	@name=$$($(TOFU_OUTER) output -raw hypervisor_name) && \
+		virsh -c qemu:///system console "$$name"
 
 ##@ Teardown & Cleanup
 .PHONY: clean-bootstrap
