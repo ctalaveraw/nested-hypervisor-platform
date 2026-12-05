@@ -8,7 +8,7 @@ ANSIBLE_PLAYBOOK := .venv/bin/ansible-playbook
 ANSIBLE_ARGS ?=
 ANSIBLE_HOST := $(ANSIBLE_PLAYBOOK)	-i localhost, -c local ansible/host.yml
 
-.PHONY: help all bootstrap validate check preflight test-shell host image runtime clean-bootstrap
+.PHONY: help bootstrap validate check preflight test-shell host image runtime clean-bootstrap
 
 help:
 	@printf '\nUsage: make <target>\n\n'
@@ -25,8 +25,6 @@ help:
 		'runtime' 'Initialize deployment state and credentials' \
 		'clean-bootstrap' 'Remove local Ansible runtime'
 	@printf '\n'
-
-all: bootstrap
 
 bootstrap:
 	@sh scripts/bootstrap.sh
