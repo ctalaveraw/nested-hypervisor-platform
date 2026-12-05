@@ -35,6 +35,7 @@ validate:
 	@sh -n scripts/bootstrap.sh
 	@sh -n scripts/fetch-image.sh
 	@sh -n scripts/init-runtime.sh
+	@sh -n scripts/tofu-outer.sh
 	@sh -n scripts/lib/common.sh
 	@sh -n tests/test-common.sh
 	@$(ANSIBLE_HOST) --syntax-check $(ANSIBLE_ARGS)
