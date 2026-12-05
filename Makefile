@@ -14,21 +14,21 @@ TOFU_OUTER := sh scripts/tofu-outer.sh
 help:
 	@printf '\nUsage: make <target>\n'
 	@printf '\nGeneral:\n'
-	@printf '  %-20s %s\n' 'help' 'Display available targets'
+	@printf '  %-25s %s\n' 'help' 'Display available targets'
 	@printf '\nEnvironment & Testing:\n'
-	@printf '  %-20s %s\n' \
+	@printf '  %-25s %s\n' \
 		'bootstrap' 'Prepare the local Ansible runtime' \
 		'validate' 'Validate project syntax' \
 		'check' 'Preview host configuration changes' \
 		'test-shell' 'Test shared shell functions'
 	@printf '\nHost & Runtime Setup:\n'
-	@printf '  %-20s %s\n' \
+	@printf '  %-25s %s\n' \
 		'preflight' 'Validate host prerequisites' \
 		'host' 'Provision host dependencies' \
 		'image' 'Download and verify Ubuntu cloud image' \
 		'runtime' 'Initialize deployment state and credentials'
 	@printf '\nOuter Infrastructure:\n'
-	@printf '  %-20s %s\n' \
+	@printf '  %-25s %s\n' \
 		'outer-init' 'Initialize outer infrastructure runtime' \
 		'outer-validate' 'Validate outer infrastructure' \
 		'outer-plan' 'Preview outer infrastructure changes' \
@@ -36,7 +36,7 @@ help:
 		'outer-status' 'Inspect outer hypervisor status' \
 		'outer-console' 'Connect to outer serial console'
 	@printf '\nTeardown & Cleanup:\n'
-	@printf '  %-20s %s\n' \
+	@printf '  %-25s %s\n' \
 		'clean-bootstrap' 'Remove local Ansible runtime'
 	@printf '\n'
 
