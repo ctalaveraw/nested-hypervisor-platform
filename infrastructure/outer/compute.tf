@@ -6,8 +6,8 @@ resource "libvirt_domain" "hypervisor" {
   memory_unit = "MiB"
   vcpu        = var.hypervisor_vcpus
 
-  # Do not start the the VM and do not start it automatically with the host.
-  running   = false
+  # Start the VM on deployment, but not automatically on host boot.
+  running   = true
   autostart = false
 
   # Expose host CPU features to the guest for nested virtualization workloads.
