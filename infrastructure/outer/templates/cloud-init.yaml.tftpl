@@ -1,0 +1,53 @@
+#cloud-config
+
+# Set the instance hostname and keep /etc/hosts in sync with it.
+hostname: ${jsonencode(hostname)}
+manage_etc_hosts: true
+
+# Disable direct root access and password-based SSH authentication.
+disable_root: true
+ssh_pwauth: false
+
+users:
+  - name: ${jsonencode(username)}
+    groups: [sudo]
+    shell: /bin/bash
+
+    # Grant passwordless sudo to this account.
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+
+    # Keep the account password unlocked and set its password to the supplied
+    # hash. This does not enable password-based SSH authentication.
+    lock_passwd: false
+    hashed_passwd: ${jsonencode(recovery_hash)}
+
+    # Install the supplied public key for SSH access.
+    ssh_authorized_keys:
+      - ${jsonencode(ssh_public_key)}
+
+# Do not force a password change at the next login.
+chpasswd:
+  expire: false
+
+write_files:
+  # Enforce SSH authentication settings through a drop-in configuration file.
+  - path: /etc/ssh/sshd_config.d/00-lab-auth.conf
+    permissions: "0644"
+    content: |
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PermitRootLogin no
+
+  # Add serial-console output to the GRUB kernel command line.
+  - path: /etc/default/grub.d/99-lab-serial.cfg
+    permissions: "0644"
+    content: |
+      GRUB_CMDLINE_LINUX="$GRUB_CMDLINE_LINUX console=tty0 console=ttyS0,115200n8"
+
+# Apply the GRUB change, enable serial-console login, validate SSH configuration,
+# then reload or restart SSH so the authentication settings take effect.
+runcmd:
+  - [update-grub]
+  - [systemctl, enable, --now, serial-getty@ttyS0.service]
+  - [sshd, -t]
+  - [systemctl, try-reload-or-restart, ssh.service]

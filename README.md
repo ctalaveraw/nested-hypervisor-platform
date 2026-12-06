@@ -36,6 +36,26 @@ Physical Linux Host (L0)
 | Docker Compose | Application deployment |
 | Prometheus | Observability |
 
+### Storage attachment strategy
+
+The lab uses libvirt-managed QCOW2 volumes with a shared Ubuntu base image and a writable overlay for each virtual machine.
+
+Domains reference the resolved file paths of managed volumes rather than pool/volume identifiers. This addresses observed QEMU storage access failures on the tested AppArmor-enabled libvirt environment.
+
+This approach preserves:
+
+- Declarative storage lifecycle management.
+- Implicit OpenTofu resource dependencies.
+- Configurable storage pool locations.
+- QCOW2 copy-on-write functionality.
+- AppArmor and DAC security enforcement.
+
+The trade-off is that domain disk attachments depend on file-based storage. Alternative storage backends may require a different attachment configuration.
+
+Reevaluate pool/volume references when upgrading libvirt or its OpenTofu provider.
+
+Related upstream issue: <https://github.com/dmacvicar/terraform-provider-libvirt/issues/1354>
+
 ## Prerequisites
 
 - Debian-family Linux host (x86_64), tested on Ubuntu 24.04 LTS.
