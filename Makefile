@@ -50,6 +50,7 @@ validate:
 	@sh -n scripts/fetch-image.sh
 	@sh -n scripts/init-runtime.sh
 	@sh -n scripts/tofu-outer.sh
+	@sh -n scripts/outer-domain.sh
 	@sh -n scripts/lib/common.sh
 	@sh -n tests/test-common.sh
 	@$(ANSIBLE_HOST) --syntax-check $(ANSIBLE_ARGS)
@@ -85,12 +86,9 @@ outer-apply: outer-init image
 	@$(TOFU_OUTER) validate
 	@$(TOFU_OUTER) apply
 outer-status:
-	@name=$$($(TOFU_OUTER) output -raw hypervisor_name) && \
-		virsh -c qemu:///system dominfo "$$name" && \
-		virsh -c qemu:///system domifaddr "$$name" --source lease
+	@sh scripts/outer-domain.sh status
 outer-console:
-	@name=$$($(TOFU_OUTER) output -raw hypervisor_name) && \
-		virsh -c qemu:///system console "$$name"
+	@sh scripts/outer-domain.sh console
 
 ##@ Teardown & Cleanup
 .PHONY: clean-bootstrap
