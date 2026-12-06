@@ -33,6 +33,19 @@ resource "libvirt_domain" "hypervisor" {
           type = "qcow2"
         }
 
+        # Use the managed volume's resolved file path rather than a
+        # pool/volume source reference.
+        #
+        # On the tested Ubuntu/libvirt/AppArmor environment, volume
+        # references caused QEMU access failures for QCOW2 backing
+        # images despite valid filesystem permissions.
+        #
+        # File sources allow the VM to start with AppArmor enforcing.
+        # Keep the resource reference to preserve dependency ordering
+        # and configurable storage paths.
+        #
+        # Related upstream issue:
+        # https://github.com/dmacvicar/terraform-provider-libvirt/issues/1354
         source = {
           file = {
             file = libvirt_volume.hypervisor_root.path
@@ -55,19 +68,14 @@ resource "libvirt_domain" "hypervisor" {
           type = "raw"
         }
 
+        # Use a managed file source consistently with the root disk.
+        # Pool/volume attachment also produced an ISO access denial
+        # despite the QEMU service account having read access.
         source = {
           file = {
             file = libvirt_volume.seed.path
           }
         }
-
-        # # Use a volume-defined disk store
-        # source = {
-        #   volume = {
-        #     pool   = libvirt_volume.seed.pool
-        #     volume = libvirt_volume.seed.name
-        #   }
-        # }
 
         target = {
           dev = "sda"
