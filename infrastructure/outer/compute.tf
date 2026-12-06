@@ -23,71 +23,59 @@ resource "libvirt_domain" "hypervisor" {
   }
 
   devices = {
-    # Start the VM when applied, but do not start it automatically with the host.
-    running   = true
-    autostart = false
+    disks = [
+      {
+        # Attach the hypervisor's writable qcow2 root disk.
+        device = "disk"
 
-    # Expose host CPU features to the guest for nested virtualization workloads.
-    cpu = {
-      mode = "host-passthrough"
-    }
+        driver = {
+          name = "qemu"
+          type = "qcow2"
+        }
 
-    # Use a 64-bit x86 machine with the Q35 chipset.
-    os = {
-      type         = "hvm"
-      type_arch    = "x86_64"
-      type_machine = "q35"
-    }
-
-    devices = {
-      disks = [
-        {
-          # Attach the hypervisor's writable qcow2 root disk.
-          device = "disk"
-
-          driver = {
-            name = "qemu"
-            type = "qcow2"
-          }
-
-          source = {
-            volume = {
-              pool   = libvirt_volume.hypervisor_root.pool
-              volume = libvirt_volume.hypervisor_root.name
-            }
-          }
-
-          # Present the root disk as a VirtIO block device.
-          target = {
-            dev = "vda"
-            bus = "virtio"
-          }
-        },
-        {
-          # Attach the cloud-init seed as a read-only CD-ROM.
-          device    = "cdrom"
-          read_only = true
-
-          driver = {
-            name = "qemu"
-            type = "raw"
-          }
-
-          # Use a volume-defined disk store
-          source = {
-            volume = {
-              pool   = libvirt_volume.seed.pool
-              volume = libvirt_volume.seed.name
-            }
-          }
-
-          target = {
-            dev = "sda"
-            bus = "sata"
+        source = {
+          file = {
+            file = libvirt_volume.hypervisor_root.path
           }
         }
-      ]
-    }
+
+        # Present the root disk as a VirtIO block device.
+        target = {
+          dev = "vda"
+          bus = "virtio"
+        }
+      },
+      {
+        # Attach the cloud-init seed as a read-only CD-ROM.
+        device    = "cdrom"
+        read_only = true
+
+        driver = {
+          name = "qemu"
+          type = "raw"
+        }
+
+        source = {
+          file = {
+            file = libvirt_volume.seed.path
+          }
+        }
+
+        # # Use a volume-defined disk store
+        # source = {
+        #   volume = {
+        #     pool   = libvirt_volume.seed.pool
+        #     volume = libvirt_volume.seed.name
+        #   }
+        # }
+
+        target = {
+          dev = "sda"
+          bus = "sata"
+        }
+      }
+    ]
+
     # Connect the VM to the lab management network using a VirtIO NIC.
     interfaces = [
       {
