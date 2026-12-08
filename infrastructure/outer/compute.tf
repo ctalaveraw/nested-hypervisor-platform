@@ -102,12 +102,6 @@ resource "libvirt_domain" "hypervisor" {
     # Provide a pseudo-terminal-backed serial port for guest console access.
     serials = [
       {
-        source = {
-          pty = {
-            path = ""
-          }
-        }
-
         target = {
           port = 0
         }
@@ -117,12 +111,6 @@ resource "libvirt_domain" "hypervisor" {
     # Expose the serial port as the VM's console.
     consoles = [
       {
-        source = {
-          pty = {
-            path = ""
-          }
-        }
-
         target = {
           type = "serial"
           port = 0
