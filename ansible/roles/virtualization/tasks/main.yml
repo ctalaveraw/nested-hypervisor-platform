@@ -12,12 +12,11 @@
     cache_valid_time: 3600
     fail_on_autoremove: true
 
-- name: Verify system libvirt connectivity
-  ansible.builtin.command:
-    argv:
-      - virsh
-      - --connect
-      - qemu:///system
-      - list
-  changed_when: false
+- name: Verify virtualization runtime
+  ansible.builtin.import_tasks: verify.yml
   when: not ansible_check_mode
+
+- name: Report virtualization check mode limitation
+  ansible.builtin.debug:
+    msg: Virtualization runtime verification is skipped during check mode.
+  when: ansible_check_mode

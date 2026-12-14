@@ -1,0 +1,7 @@
+---
+- name: Verify KVM and libvirt runtime
+  ansible.builtin.script:
+    cmd: "{{ (playbook_dir ~ '/../scripts/probes/kvm.sh') | quote }}"
+    executable: /bin/sh
+  changed_when: false
+  become: false
