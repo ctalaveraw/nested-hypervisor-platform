@@ -135,3 +135,36 @@ make check ANSIBLE_ARGS="-K -e ansible_local_become_success_timeout=60"
 ```
 
 Omit `ANSIBLE_ARGS=-K` in environments with authorized noninteractive privilege escalation.
+
+### Python Compatibility
+
+The pinned Ansible controller runtime requires Python 3.12–3.14.
+
+Bootstrap uses `python3` by default:
+
+```bash
+make bootstrap
+```
+
+On systems with an older default Python version, select a separately
+installed compatible interpreter:
+
+```bash
+make bootstrap PYTHON=/usr/bin/python3.12
+```
+
+The selected interpreter must support `venv` and `ensurepip`.
+
+Bootstrap rejects unsupported Python versions and existing virtual
+environments that use a different Python major or minor version.
+
+To intentionally rebuild the local automation environment:
+
+```bash
+make clean-bootstrap
+make bootstrap PYTHON=/usr/bin/python3.12
+```
+
+Bootstrap does not automatically add third-party Python repositories
+or replace the system Python interpreter.
+
