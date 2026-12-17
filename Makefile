@@ -18,6 +18,7 @@ help:
 	@printf '\nEnvironment & Testing:\n'
 	@printf '  %-25s %s\n' \
 		'bootstrap' 'Prepare the local Ansible runtime' \
+		'validate-scripts' 'Validate scripts syntax' \
 		'validate' 'Validate project syntax' \
 		'check' 'Preview host configuration changes' \
 		'test-shell' 'Test shared shell functions'
@@ -42,16 +43,12 @@ help:
 	@printf '\n'
 
 ##@ Environment & Testing
-.PHONY: bootstrap validate check test-shell
+.PHONY: bootstrap validate-scripts validate check test-shell
 bootstrap:
 	@sh scripts/bootstrap.sh
-validate:
-	@sh -n scripts/bootstrap.sh
-	@sh -n scripts/fetch-image.sh
-	@sh -n scripts/init-runtime.sh
-	@sh -n scripts/tofu-outer.sh
-	@sh -n scripts/outer-domain.sh
-	@sh -n scripts/lib/common.sh
+validate-scripts:
+	@sh scripts/validate-scripts.sh
+validate: validate-scripts
 	@sh -n tests/test-common.sh
 	@$(ANSIBLE_HOST) --syntax-check $(ANSIBLE_ARGS)
 check:
