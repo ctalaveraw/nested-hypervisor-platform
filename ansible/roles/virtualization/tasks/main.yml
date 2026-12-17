@@ -1,0 +1,29 @@
+---
+- name: Install virtualization dependencies
+  become: true
+  ansible.builtin.apt:
+    name:
+      - kmod
+      - qemu-system-x86
+      - qemu-utils
+      - libvirt-daemon-system
+      - libvirt-clients
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+    fail_on_autoremove: true
+
+- name: Configure KVM kernel modules
+  ansible.builtin.import_tasks: modules.yml
+  when: not ansible_check_mode
+
+- name: Verify virtualization runtime
+  ansible.builtin.import_tasks: verify.yml
+  when: not ansible_check_mode
+
+- name: Report virtualization check mode limitation
+  ansible.builtin.debug:
+    msg: >-
+      Kernel module loading and runtime verification
+      are skipped during check mode.
+  when: ansible_check_mode

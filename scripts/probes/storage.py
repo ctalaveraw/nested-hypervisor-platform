@@ -13,6 +13,7 @@ def inspect_storage(path: Path) -> dict:
 
     path = path.resolve()
 
+    # Find the nearest existing parent directory.
     while not path.exists():
         path = path.parent
 
@@ -28,7 +29,30 @@ def inspect_storage(path: Path) -> dict:
         ),
     }
 
-# format output
+
+def validate_capacity(storage, lab_gib, host_gib):
+    if lab_gib < 0 or host_gib < 0:
+        raise ValueError("Storage requirements cannot be negative")
+
+    gib = 1024 ** 3
+    required_lab_gib = lab_gib
+
+    # Reserve host capacity when both locations share a filesystem.
+    if storage["shared_filesystem"]:
+        required_lab_gib += host_gib
+
+    if storage["host_free"] < host_gib * gib:
+        raise ValueError(
+            f"Host requires {host_gib} GiB of free space"
+        )
+
+    if storage["lab_free"] < required_lab_gib * gib:
+        raise ValueError(
+            f"Lab storage requires {required_lab_gib} GiB of free space "
+            f"at {storage['storage_parent']}"
+        )
+
+
 def format_bytes(size: int) -> str:
     units = ("B", "KB", "MB", "GB", "TB", "PB")
     value = float(size)
@@ -40,26 +64,43 @@ def format_bytes(size: int) -> str:
 
     return f"{value:.1f} PB"
 
+
 def main():
     parser = argparse.ArgumentParser(
         description="Inspect available lab storage"
     )
+
     parser.add_argument("path", type=Path)
+
     parser.add_argument(
         "--format",
         choices=("json", "text"),
         default="json",
         help="Output format (default: json)",
     )
+
     parser.add_argument(
         "--pretty",
         action="store_true",
         help="Pretty-print JSON output",
     )
+
+    parser.add_argument(
+        "--check",
+        nargs=2,
+        type=int,
+        metavar=("LAB_GIB", "HOST_GIB"),
+        help="Validate minimum lab and host free space",
+    )
+
     args = parser.parse_args()
 
     try:
         result = inspect_storage(args.path)
+
+        if args.check is not None:
+            validate_capacity(result, args.check[0], args.check[1])
+
     except (OSError, ValueError) as exc:
         parser.exit(1, f"ERROR: {exc}\n")
 
@@ -73,6 +114,7 @@ def main():
         )
     else:
         print(json.dumps(result, indent=2 if args.pretty else None))
+
 
 if __name__ == "__main__":
     main()

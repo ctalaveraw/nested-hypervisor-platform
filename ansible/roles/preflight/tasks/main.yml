@@ -1,0 +1,28 @@
+---
+- name: Validate supported host platform
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['os_family'] == 'Debian'
+      - ansible_facts['pkg_mgr'] == 'apt'
+      - ansible_facts['architecture'] == 'x86_64'
+    fail_msg: A Debian-family x86_64 Linux host with APT is required.
+
+- name: Validate CPU virtualization capabilities
+  ansible.builtin.script:
+    cmd: "{{ (playbook_dir ~ '/../scripts/probes/cpu.sh') | quote }}"
+    executable: /bin/sh
+  changed_when: false
+  check_mode: false
+  become: false
+
+- name: Validate filesystem capacity
+  ansible.builtin.script:
+    cmd: >-
+      {{ (playbook_dir ~ '/../scripts/probes/storage.py') | quote }}
+      {{ lab_storage_path | quote }}
+      --check {{ lab_min_free_gib | quote }} {{ host_min_free_gib | quote }}
+      --format text
+    executable: "{{ ansible_facts['python']['executable'] }}"
+  changed_when: false
+  check_mode: false
+  become: false

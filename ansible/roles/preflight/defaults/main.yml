@@ -1,0 +1,5 @@
+---
+# Default storage location and capacity requirements.
+lab_storage_path: /var/lib/libvirt/images/prometheus-lab
+lab_min_free_gib: 40
+host_min_free_gib: 5

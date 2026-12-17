@@ -1,0 +1,15 @@
+---
+- name: Discover required KVM kernel module
+  ansible.builtin.script:
+    cmd: "{{ (playbook_dir ~ '/../scripts/probes/cpu.sh') | quote }}"
+    executable: /bin/sh
+  register: kvm_module
+  changed_when: false
+  become: false
+
+- name: Ensure KVM kernel module is loaded
+  community.general.modprobe:
+    name: "{{ kvm_module.stdout | trim }}"
+    state: present
+    persistent: disabled
+  become: true
